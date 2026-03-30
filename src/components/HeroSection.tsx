@@ -1,6 +1,7 @@
 import { motion } from "framer-motion";
-import { ArrowRight, Mail } from "lucide-react";
+import { FileText, Download, ArrowRight, Mail } from "lucide-react";
 import profileVideo from "@/assets/mon-profile-video.mp4";
+import monCV from "@/assets/CV.pdf";
 import { GridBackground, GuideLines, CoordLabel, VectorDecor, RulerEdge } from "./DesignElements";
 
 const HeroSection = () => {
@@ -177,15 +178,17 @@ const HeroSection = () => {
             </p>
 
             <div className="flex flex-col sm:flex-row gap-4 justify-center lg:justify-start">
-              <motion.button
-                whileHover={{ scale: 1.03 }}
-                whileTap={{ scale: 0.97 }}
-                onClick={() => scrollTo("#projects")}
-                className="inline-flex items-center justify-center gap-2 bg-primary text-primary-foreground font-display font-semibold px-8 py-3.5 rounded-lg hover:shadow-[0_0_30px_hsl(210_100%_60%/0.3)] transition-all duration-300"
-              >
-                Voir mes projets
-                <ArrowRight size={18} />
-              </motion.button>
+            <motion.a
+              href={monCV}
+              target="_blank"
+              rel="noopener noreferrer"
+              whileHover={{ scale: 1.03 }}
+              whileTap={{ scale: 0.97 }}
+              className="inline-flex items-center justify-center gap-2 bg-primary text-primary-foreground font-display font-semibold px-8 py-3.5 rounded-lg"
+            >
+              <FileText size={18} />
+              Voir mon CV
+            </motion.a>
 
               <motion.button
                 whileHover={{ scale: 1.03 }}

@@ -14,16 +14,44 @@ const navItems = [
 const Navbar = () => {
   const [isOpen, setIsOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const [activeSection, setActiveSection] = useState("#hero");
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 50);
-    window.addEventListener("scroll", onScroll);
-    return () => window.removeEventListener("scroll", onScroll);
+    const handleScroll = () => {
+      setScrolled(window.scrollY > 50);
+
+      const scrollPosition = window.scrollY + 140;
+
+      for (const item of navItems) {
+        const section = document.querySelector(item.href) as HTMLElement | null;
+
+        if (section) {
+          const sectionTop = section.offsetTop;
+          const sectionHeight = section.offsetHeight;
+
+          if (
+            scrollPosition >= sectionTop &&
+            scrollPosition < sectionTop + sectionHeight
+          ) {
+            setActiveSection(item.href);
+          }
+        }
+      }
+    };
+
+    handleScroll();
+    window.addEventListener("scroll", handleScroll);
+    return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
   const handleClick = (href: string) => {
     setIsOpen(false);
-    document.querySelector(href)?.scrollIntoView({ behavior: "smooth" });
+    setActiveSection(href);
+
+    const target = document.querySelector(href);
+    if (target) {
+      target.scrollIntoView({ behavior: "smooth" });
+    }
   };
 
   return (
@@ -35,7 +63,10 @@ const Navbar = () => {
       <div className="container mx-auto flex items-center justify-between px-4">
         <a
           href="#hero"
-          onClick={(e) => { e.preventDefault(); handleClick("#hero"); }}
+          onClick={(e) => {
+            e.preventDefault();
+            handleClick("#hero");
+          }}
           className="font-display text-lg font-bold"
         >
           <span className="text-primary">{"<"}</span>
@@ -45,18 +76,34 @@ const Navbar = () => {
         </a>
 
         <ul className="hidden md:flex items-center gap-8">
-          {navItems.map((item) => (
-            <li key={item.href}>
-              <a
-                href={item.href}
-                onClick={(e) => { e.preventDefault(); handleClick(item.href); }}
-                className="text-sm font-mono text-muted-foreground hover:text-primary transition-colors duration-200 relative group"
-              >
-                {item.label}
-                <span className="absolute -bottom-1 left-0 w-0 h-px bg-primary group-hover:w-full transition-all duration-300" />
-              </a>
-            </li>
-          ))}
+          {navItems.map((item) => {
+            const isActive = activeSection === item.href;
+
+            return (
+              <li key={item.href}>
+                <a
+                  href={item.href}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    handleClick(item.href);
+                  }}
+                  className={`text-sm font-mono transition-colors duration-200 relative group ${
+                    isActive
+                      ? "text-foreground"
+                      : "text-muted-foreground hover:text-primary"
+                  }`}
+                >
+                  {item.label}
+
+                  <span
+                    className={`absolute -bottom-1 left-0 h-[2px] bg-orange transition-all duration-300 ${
+                      isActive ? "w-full" : "w-0 group-hover:w-full"
+                    }`}
+                  />
+                </a>
+              </li>
+            );
+          })}
         </ul>
 
         <button
@@ -77,17 +124,34 @@ const Navbar = () => {
             className="md:hidden glass-strong mt-2 mx-4 rounded-lg p-4"
           >
             <ul className="flex flex-col gap-4">
-              {navItems.map((item) => (
-                <li key={item.href}>
-                  <a
-                    href={item.href}
-                    onClick={(e) => { e.preventDefault(); handleClick(item.href); }}
-                    className="text-sm font-mono text-muted-foreground hover:text-primary transition-colors"
-                  >
-                    {item.label}
-                  </a>
-                </li>
-              ))}
+              {navItems.map((item) => {
+                const isActive = activeSection === item.href;
+
+                return (
+                  <li key={item.href}>
+                    <a
+                      href={item.href}
+                      onClick={(e) => {
+                        e.preventDefault();
+                        handleClick(item.href);
+                      }}
+                      className={`text-sm font-mono transition-colors duration-200 relative inline-block ${
+                        isActive
+                          ? "text-foreground"
+                          : "text-muted-foreground hover:text-primary"
+                      }`}
+                    >
+                      {item.label}
+
+                      <span
+                        className={`absolute -bottom-1 left-0 h-[2px] bg-orange transition-all duration-300 ${
+                          isActive ? "w-full" : "w-0"
+                        }`}
+                      />
+                    </a>
+                  </li>
+                );
+              })}
             </ul>
           </motion.div>
         )}
